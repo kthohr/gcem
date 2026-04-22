@@ -11,13 +11,21 @@ else
 endif
 
 ifneq (,$(findstring clang,$(CXX)))
-	OPT_FLAGS = -g -O0 -Wall -Wextra --coverage -fno-inline
+	OPT_FLAGS = -g -O0 -Wall -Wextra -fno-inline
 else
-	OPT_FLAGS = -g -O0 -Wall -Wextra --coverage -fno-inline -fno-inline-small-functions -fno-default-inline
+	OPT_FLAGS = -g -O0 -Wall -Wextra -fno-inline -fno-inline-small-functions -fno-default-inline
+endif
+
+ifneq (,$(COVERAGE))
+	OPT_FLAGS += --coverage
 endif
 
 ifneq ($(TRAVIS_CLANG_BUILD),)
 	OPT_FLAGS += -DTRAVIS_CLANG_CXX
+endif
+
+ifneq ($(GCEM_TRAITS_FLAGS),)
+	OPT_FLAGS += $(GCEM_TRAITS_FLAGS)
 endif
 
 # source directories
@@ -101,6 +109,9 @@ fabsl:
 factorial:
 	$(GCEM_MAKE_CALL)
 
+find_exponent:
+	$(GCEM_MAKE_CALL)
+
 fmod:
 	$(GCEM_MAKE_CALL)
 
@@ -138,6 +149,9 @@ log_binomial_coef:
 	$(GCEM_MAKE_CALL)
 
 log:
+	$(GCEM_MAKE_CALL)
+
+mantissa:
 	$(GCEM_MAKE_CALL)
 
 log1p:
