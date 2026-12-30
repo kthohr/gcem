@@ -61,6 +61,26 @@ int main()
 
     //
 
+    const double denorm = std::numeric_limits<double>::denorm_min();
+    const double inf = std::numeric_limits<double>::infinity();
+    const double max = std::numeric_limits<double>::max();
+    const double values[] = {-inf, -max, -1.0, -denorm, -0.0,
+                              0.0, denorm, 1.0, max, inf};
+
+    for (double y : values) {
+        for (double x : values) {
+            GCEM_TEST_COMPARE_VALS(gcem::atan2,std::atan2,y,x);
+            const double actual = gcem::atan2(y,x);
+            const double expected = std::atan2(y,x);
+            // The relative-error check alone cannot detect lost signed zeros
+            // or subnormal results rounded down to zero.
+            if ((actual == 0.0) != (expected == 0.0) ||
+                std::signbit(actual) != std::signbit(expected)) {
+                throw std::runtime_error("atan2 zero/sign mismatch");
+            }
+        }
+    }
+
     print_final("atan2");
 
     return 0;
