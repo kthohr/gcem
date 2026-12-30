@@ -31,28 +31,47 @@ namespace internal
 template<typename T>
 constexpr
 T
+atan2_ratio_angle(const T ratio)
+noexcept
+{
+    // atan() treats subnormal inputs as zero.
+    return ratio < GCLIM<T>::min() ? ratio : atan(ratio);
+}
+
+template<typename T>
+constexpr
+T
+atan2_positive(const T y, const T x)
+noexcept
+{
+    return( y == T(0) ? T(0) :
+            x == T(0) ? T(GCEM_HALF_PI) :
+            is_inf(y) ? (is_inf(x) ? T(GCEM_HALF_PI)/T(2) : T(GCEM_HALF_PI)) :
+            is_inf(x) ? T(0) :
+            // Divide the smaller magnitude by the larger to avoid overflow.
+            y > x ? T(GCEM_HALF_PI) - atan2_ratio_angle(x/y) :
+                    atan2_ratio_angle(y/x) );
+}
+
+template<typename T>
+constexpr
+T
+atan2_apply_sign(const T angle, const T y)
+noexcept
+{
+    return (y < T(0) || neg_zero(y)) ? -angle : angle;
+}
+
+template<typename T>
+constexpr
+T
 atan2_compute(const T y, const T x)
 noexcept
 {
-    return( // NaN check
-            any_nan(y,x) ? \
-                GCLIM<T>::quiet_NaN() :
-            //
-            GCLIM<T>::min() > abs(x) ? \
-            //
-                GCLIM<T>::min() > abs(y) ? \
-                    neg_zero(y) ? \
-                        neg_zero(x) ? - T(GCEM_PI) : - T(0) :
-                        neg_zero(x) ?   T(GCEM_PI) :   T(0) :
-                y > T(0) ? \
-                    T(GCEM_HALF_PI) : - T(GCEM_HALF_PI) :
-            //
-            x < T(0) ? \
-                y < T(0) ? \
-                    atan(y/x) - T(GCEM_PI) : 
-                    atan(y/x) + T(GCEM_PI) :
-            //
-                atan(y/x) );
+    return( any_nan(y,x) ? GCLIM<T>::quiet_NaN() :
+            atan2_apply_sign((x < T(0) || neg_zero(x)) ?
+                T(GCEM_PI) - atan2_positive(abs(y),abs(x)) :
+                atan2_positive(abs(y),abs(x)), y) );
 }
 
 template<typename T1, typename T2, typename TC = common_return_t<T1,T2>>
